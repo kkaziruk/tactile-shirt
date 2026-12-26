@@ -1,5 +1,6 @@
 """Recorded sets -> one compact binary + the numbers the page quotes, with held-out calls per rep."""
-import sys,json,warnings; warnings.filterwarnings('ignore'); sys.path.insert(0,'/tmp/k/analysis')
+"""Turns the recorded sets into site/data. Usage: python3 data.py path/to/tactile_shirt_kit"""
+import sys,json,warnings; warnings.filterwarnings('ignore'); sys.path.insert(0,sys.argv[1]+'/analysis')
 import numpy as np
 from load import load_all
 from reps import detect_reps,chest_signal,rest_levels,bottom_frame,window

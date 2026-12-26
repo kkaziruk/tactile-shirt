@@ -2,7 +2,7 @@
 
 # Tactile Exercise Shirt
 
-A shirt that feels where it is pressed. Two 6×7 Velostat pressure grids, 84 sensing points across the chest and back, are read by one ESP32 through four CD74HC4067 multiplexers and drawn as a live heatmap in Python. Built for EE546 Emerging Interactive Technologies, Lab 6.
+Two 6×7 Velostat pressure grids, 84 sensing points across the chest and back, are read by one ESP32 through four CD74HC4067 multiplexers and drawn as a live heatmap in Python. Built for EE546 Emerging Interactive Technologies, Lab 6.
 
 Based on the course scanning and visualization code, with the two-mux layout and calibrated ADC reads from davmein0/sensor-voltage-visualizer: https://github.com/WellingtonMiao/EE546-EMERGING-INTERACTIVE-TECHNOLOGIES, extended from one 4×4 sensor to two 6×7 sensors.
 

@@ -1,3 +1,5 @@
+![Tactile shirt: two pressure-sensing grids and a live heatmap](docs/header.png)
+
 # Tactile Exercise Shirt
 
 Two 6×7 Velostat pressure grids (chest + back) read by an ESP32 through four CD74HC4067 multiplexers, with a live Python heatmap. Built for EE546 Emerging Interactive Technologies, Lab 6.
@@ -50,7 +52,7 @@ Options: `--raw` to show the actual pin voltage (drops when pressed, like the co
 
 ![Dashboard](docs/dashboard.png)
 
-Blue-to-green heatmaps on a cell grid with the value in every cell, auto-brightness and center of pressure (ring). Recalibrate button (or `c`), 5 s reading button (or `t`): reports the most-pressed cell on each sensor 5 s after you click and prints it in Terminal,, `v` show cell values, `s` smooth/blocky, `f` freeze.
+Blue-to-green heatmaps on a cell grid with the value in every cell, auto-brightness and center of pressure (ring). Recalibrate button (or `c`), 5 s reading button (or `t`): reports the most-pressed cell on each sensor 5 s after you click and prints it in Terminal, `v` to show cell values, `s` smooth/blocky, `f` freeze.
 
 ## Data format
 

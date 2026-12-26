@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tactile shirt</title>
+<meta name="description" content="A shirt that can tell how you're bench pressing. Built by Dylan Scott, David Meininger and Kaza-Zack Kazirukanyo.">
+<meta property="og:title" content="Tactile shirt">
+<meta property="og:description" content="A shirt that can tell how you're bench pressing.">
+<meta property="og:image" content="https://kkaziruk.github.io/tactile-shirt/img/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#e3c08b">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%23191a1d'/%3E%3Cpath d='M0 3h16v3H0zM0 10h16v3H0z' fill='%23c9ccce'/%3E%3Cpath d='M6 3h4v3H6z' fill='%23e20a3a'/%3E%3C/svg%3E">
+<link rel="preload" href="fonts/sofia-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/sofia-sans-xc.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<div id="snap" aria-hidden="true"></div>
+<canvas id="gl" aria-hidden="true"></canvas>
+<svg id="ov" aria-hidden="true"></svg>
+<div id="prog"></div>
+
+<main id="stops">
+<section class="stop s-title" data-v="hero">
+  <div class="col">
+    <h1>Tactile shirt</h1>
+    <p class="lead">This is a shirt that can tell how you're bench pressing. It feels where the bar lands on your chest and how your back sits on the bench, and it calls your grip and your form after every rep.</p>
+    <p class="team">Dylan Scott, David Meininger and Kaza-Zack Kazirukanyo<br>Emerging Interactive Technologies, University of Notre Dame, Fall 2026</p>
+    <p class="go"><button class="btn solid" data-go="next">Start</button><button class="btn" data-go="play">Play a recorded set</button></p>
+  </div>
+</section>
+
+<section class="stop" data-v="side">
+  <div class="col">
+    <h2>What a camera can't see</h2>
+    <p>Most people bench alone, without a trainer. A camera can follow the bar, but it can't see how the bar presses into the chest, or whether both sides of the back are pressing into the bench.</p>
+    <p>Those are the only two places where the lift touches the upper body. So that is where we put the sensors.</p>
+  </div>
+</section>
+
+<section class="stop" data-v="both">
+  <div class="col">
+    <h2>84 points of pressure</h2>
+    <p>One grid sits on the chest and one on the upper back. Each is 7 by 6 inches, about nipple to nipple in front and shoulder blade to shoulder blade behind.</p>
+    <div class="figs"><div><b class="big">42</b><span>on the chest</span></div><div><b class="big">42</b><span>on the back</span></div></div>
+    <p class="btns"><button class="btn" data-side="1">Chest</button><button class="btn" data-side="-1">Back</button></p>
+  </div>
+</section>
+
+<section class="stop" data-v="layers">
+  <div class="col">
+    <h2>Five layers</h2>
+    <p>Velostat is a plastic film loaded with carbon. Squeeze it and its resistance drops. We put it between two sets of conductive fabric strips, laser-cut half an inch wide, and sealed the lot in film.</p>
+    <p>Every place a row crosses a column is one pressure sensor.</p>
+    <figure class="ph tall"><img src="img/sensors.jpg" alt="The two finished pressure grids on a workbench: silver fabric strips over black Velostat" loading="lazy"><figcaption>The two we made. Getting the film on without creases took several tries. In the end we stuck it to the table and built the layers on top.</figcaption></figure>
+  </div>
+</section>
+
+<section class="stop" data-v="cell">
+  <div class="col">
+    <h2>One point</h2>
+    <p>The strip above is pulled up to 3.3 volts through a 660 Ω resistor. The strip below is grounded. The harder you press, the more the voltage between them falls.</p>
+    <label class="press"><span>Press this crossing</span><input id="press" type="range" min="0" max="1000" value="0"></label>
+    <div class="figs"><div><b class="big" id="vv">2.64</b><span>volts</span></div><div><b class="big" id="rr">2,640</b><span>ohms</span></div></div>
+    <p class="note">The range is real: this is row 2, column 3 on the chest during a close-grip set, from no bar to the bottom of a rep.</p>
+  </div>
+  <div class="flat" id="divider"></div>
+</section>
+
+<section class="stop" data-v="scan">
+  <div class="col">
+    <h2>Reading all 84</h2>
+    <p>An ESP32 can't take 26 strips at once. Two multiplexers pick one row and one column at a time, so the board reads one crossing, moves to the next, and goes round about 15 times a second.</p>
+    <p>Our first maps came out scrambled. The rows and columns were swapped between the two multiplexers and the columns ran backwards. We wrote a small sketch that finds which strip is on which channel, and fixed it in software instead of soldering it all again.</p>
+    <figure class="ph"><img src="img/wiring.jpg" alt="Both grids wired by hand to multiplexers and an ESP32 on a workbench" loading="lazy"><figcaption>Both grids wired up, 4 November.</figcaption></figure>
+  </div>
+</section>
+
+<section class="stop flatstop" data-v="none">
+  <div class="col">
+    <h2>45 sets, one lifter</h2>
+    <p>Three grips, each done three ways: good, with the bar leaning, and with the back pressed unevenly. Five sets of five reps for every pair, recorded in about 37 minutes.</p>
+    <p>Each line is one real set. Every spike is the bar touching the chest.</p>
+  </div>
+  <div class="flat" id="traces"></div>
+</section>
+
+<section class="stop" data-v="play">
+  <div class="col">
+    <h2>Finding a rep</h2>
+    <p>We take the middle reading of all 42 chest points. When it drops 0.2 volts below rest, the bar is touching. When it comes back up, that's a rep.</p>
+    <div class="figs"><div><b class="big">224</b><span>of 225 reps found</span></div></div>
+  </div>
+  <div class="trace" data-trace></div>
+</section>
+
+<section class="stop" data-v="grip">
+  <div class="col">
+    <h2>Grip is a place on the chest</h2>
+    <p>Change your grip and the bar comes down somewhere else. On our lifter, close grip pressed rows 2 and 3, regular pressed 3 and 4, and wide pressed row 5.</p>
+    <p class="btns" id="gripb"><button class="btn" data-g="2">Close</button><button class="btn" data-g="0">Regular</button><button class="btn" data-g="1">Wide</button></p>
+    <p class="note">Average pressure at the bottom of every rep, about 75 reps for each grip. Column 2 reads high in all three, so that strip is probably just more sensitive.</p>
+  </div>
+</section>
+
+<section class="stop" data-v="form">
+  <div class="col">
+    <h2>Form is much quieter</h2>
+    <p>On a good rep, the top row of the back lifts off the bench a little as the bar comes down. On an uneven one it hardly moves. That is the whole signal: 0.065 volts against 0.008. Red shows where the back lifts.</p>
+    <p class="btns" id="formb"><button class="btn" data-f="0">Good</button><button class="btn" data-f="1">Leaning</button><button class="btn" data-f="2">Uneven back</button></p>
+    <div id="formfig"></div>
+  </div>
+</section>
+
+<section class="stop flatstop" data-v="none">
+  <div class="col">
+    <h2>The score we didn't believe</h2>
+    <p>We gave a model nothing but the time each set started. No pressure at all. It got the form right 98% of the time.</p>
+    <p>It worked because we had recorded each form in its own block, so the clock gave the answer away. The first nine sets were mixed up, so we kept those for the test and trained on the rest. The clock fell to 33%, which is guessing.</p>
+    <p class="btns" id="testb"><button class="btn" data-t="0">Test on any set</button><button class="btn" data-t="1">Test on the first nine</button></p>
+  </div>
+  <div class="flat" id="clock"></div>
+</section>
+
+<section class="stop flatstop" data-v="none">
+  <div class="col">
+    <h2>What it got right</h2>
+    <p>These are the nine mixed-up sets, which the model never saw in training. Each square is one rep. The set is called by a vote of its reps.</p>
+    <p>Guessing would get 33%.</p>
+    <p class="note">Random forest, 400 trees, 27 measurements per rep. Trained on 36 sets, tested on 9.</p>
+  </div>
+  <div class="flat" id="results"></div>
+</section>
+
+<section class="stop" data-v="worn">
+  <div class="col">
+    <h2>What it can't do yet</h2>
+    <ul class="list">
+      <li><b>Uneven backs.</b> It caught 7 reps out of 14.</li>
+      <li><b>The back grid is squashed.</b> Lying down uses up most of its range before the lift starts.</li>
+      <li><b>The sensors drift.</b> At rest, the chest moved 0.12 volts on average in 25 minutes.</li>
+      <li><b>One person.</b> We haven't tested it on anyone it wasn't trained on.</li>
+      <li><b>The joints break.</b> Soft fabric meets hard solder, and that's where the wires came off.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="stop s-play" data-v="free" id="play">
+  <div class="col">
+    <h2>Play any set</h2>
+    <div class="pick"><span>Grip</span><div id="pg"><button class="btn" data-k="0">Regular</button><button class="btn" data-k="1">Wide</button><button class="btn" data-k="2">Close</button></div></div>
+    <div class="pick"><span>Form</span><div id="pf"><button class="btn" data-k="0">Good</button><button class="btn" data-k="1">Leaning</button><button class="btn" data-k="2">Uneven back</button></div></div>
+    <div class="pick"><span>Set</span><div id="ps"><button class="btn" data-k="1">1</button><button class="btn" data-k="2">2</button><button class="btn" data-k="3">3</button><button class="btn" data-k="4">4</button><button class="btn" data-k="5">5</button></div></div>
+    <div class="call" aria-live="polite"><span>The shirt says</span><b id="call">Hold still</b><i id="callnote"></i></div>
+    <p class="note" id="seen"></p>
+  </div>
+  <div class="trace" data-trace></div>
+</section>
+
+<section class="stop s-end" data-v="end">
+  <div class="col">
+    <h2>What comes next</h2>
+    <p>Record the forms mixed together, and test on people it has never met. Give the back grid its own resistor so it has room to move. Make the pads come out, so the shirt can go in the wash.</p>
+    <p class="btns"><a class="btn solid" href="https://github.com/kkaziruk/tactile-shirt">Code on GitHub</a><button class="btn" data-go="first">Back to the start</button></p>
+    <p class="note">Built by Dylan Scott, David Meininger and Kaza-Zack Kazirukanyo for CSE 40348 with Prof. Tingyu Cheng. The scanning code started from the course's example.</p>
+    <p class="note">The shirt, bench and bar are drawn, and so is the bar's height between touches. The pressure is all from our recordings.</p>
+  </div>
+</section>
+</main>
+<nav id="navb" aria-label="Slides"><button data-go="prev" aria-label="Previous">&#8593;</button><span id="num"></span><button data-go="next" aria-label="Next">&#8595;</button></nav>
+<script type="module" src="app.js"></script>
+</body>
+</html>

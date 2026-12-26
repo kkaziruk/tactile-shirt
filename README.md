@@ -1,10 +1,14 @@
-![Tactile shirt: shows where you press it, live](docs/header.png)
+[![Tactile shirt: tells how you're bench pressing](docs/header.png)](https://kkaziruk.github.io/tactile-shirt/)
 
-# Tactile Exercise Shirt
+# Tactile shirt
 
-This is a shirt that shows where you press it. It has two pressure grids, one on the chest and one on the back, and draws a live heatmap on your computer.
+**[See how it works](https://kkaziruk.github.io/tactile-shirt/)**: the shirt in 3D, how the sensors are made, and recorded sets you can play.
 
-The grids are 6×7 Velostat, 84 points in all, read by one ESP32 through four CD74HC4067 multiplexers. Built for EE546 Emerging Interactive Technologies, Lab 6.
+This is a shirt that can tell how you're bench pressing. It feels where the bar lands on your chest and how your back sits on the bench. The code here reads the sensors and draws a live heatmap on your computer.
+
+Built by Dylan Scott, David Meininger and Kaza-Zack Kazirukanyo for Emerging Interactive Technologies, University of Notre Dame, Fall 2026.
+
+There are two 6×7 Velostat grids, 84 points in all, read by one ESP32 through four CD74HC4067 multiplexers.
 
 Based on the course scanning and visualization code, with the two-mux layout and calibrated ADC reads from davmein0/sensor-voltage-visualizer: https://github.com/WellingtonMiao/EE546-EMERGING-INTERACTIVE-TECHNOLOGIES, extended from one 4×4 sensor to two 6×7 sensors.
 
